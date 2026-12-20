@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#17222E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Наша история</title>
+  <link rel="icon" type="image/png" href="heart-icon.png">
+  <link rel="apple-touch-icon" href="heart-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@300;400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       НАСТРОЙКИ — редактируйте здесь цвета, имена и даты
+       ============================================================ */
+    :root {
+      --ink:        #17222E;
+      --ink-soft:   #202F3D;
+      --parchment:  #ECE0C2;
+      --parchment-2:#F5EDD6;
+      --gold:       #C6A15B;
+      --rose:       #C97B84;
+      --sage:       #6F7F5E;
+      --text-dark:  #241C14;
+      --text-light: #F1E9D4;
+      --thread:     #8A7247;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      background: var(--parchment);
+      color: var(--text-dark);
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    h1, h2, h3 { font-family: 'Fraunces', serif; margin: 0; }
+    .hand { font-family: 'Caveat', cursive; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+    }
+
+    /* ---------- HERO & МЕРЦАЮЩИЕ ЗВЁЗДЫ + ЗВЕЗДОПАД ---------- */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: radial-gradient(ellipse at 50% 20%, #24374A 0%, var(--ink) 60%);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(2rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+    #starfield-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hero > *:not(#starfield-canvas) {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-eyebrow {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.75rem, 6vw, 3.2rem);
+      color: var(--gold);
+      letter-spacing: .02em;
+      margin-bottom: .6rem;
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .2s;
+    }
+    .hero-names {
+      font-size: clamp(2.4rem, 9vw, 5.5rem);
+      font-weight: 500;
+      line-height: 1.05;
+      display: flex;
+      align-items: center;
+      gap: .35em;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .45s;
+    }
+    .hero-names .amp {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gold);
+      font-size: .7em;
+    }
+    .hero-sub {
+      margin-top: 1.1rem;
+      font-size: clamp(.9rem, 3vw, 1.05rem);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #B9C2CC;
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .7s;
+    }
+    .hero-counter {
+      margin-top: 2.2rem;
+      padding: .95rem 1.6rem;
+      border: 1px solid rgba(198,161,91,.4);
+      border-radius: 2px;
+      background: rgba(198,161,91,.06);
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .95s;
+    }
+    .hero-counter .num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.3rem;
+      color: var(--gold);
+      display: block;
+      line-height: 1;
+    }
+    .hero-counter .label {
+      font-size: .75rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #9AA5B0;
+    }
+    .scroll-hint {
+      position: relative;
+      margin-top: 2.4rem;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .4rem;
+      font-size: .76rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #9AA5B0;
+      opacity: 0;
+      animation: fadeUp .9s ease forwards 1.15s, scrollFloat 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite 2.05s;
+    }
+    .scroll-hint .scroll-arrow {
+      font-size: 1.15rem;
+      color: var(--gold);
+      line-height: 1;
+      display: inline-block;
+      animation: arrowGlide 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite 2.05s;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scrollFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.72; }
+      50% { transform: translateY(9px); opacity: 1; }
+    }
+    @keyframes arrowGlide {
+      0%, 100% { transform: translateY(0) scale(0.95); }
+      50% { transform: translateY(6px) scale(1.12); }
+    }
+
+    /* ---------- SECTION HEADERS ---------- */
+    .section { padding: 4.5rem 1.25rem; position: relative; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 3rem; }
+    .section-head .kicker {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: var(--rose);
+      display: block;
+      margin-bottom: .25rem;
+    }
+    .section-head h2 {
+      font-size: clamp(1.75rem, 5vw, 2.6rem);
+      font-weight: 500;
+    }
+    .section-head p.sub-desc {
+      font-size: .92rem;
+      color: #6b5e4a;
+      margin-top: .6rem;
+    }
+
+    /* ---------- TIMELINE (АДАПТИВНОЕ ОКНО ПОД ЛЮБЫЕ ФОТО И СКРИНШОТЫ) ---------- */
+    .timeline { max-width: 920px; margin: 0 auto; position: relative; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      width: 2px;
+      background: repeating-linear-gradient(to bottom, var(--thread) 0 6px, transparent 6px 12px);
+      transform: translateX(-50%);
+      opacity: .55;
+    }
+    .entry {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      align-items: start;
+      margin-bottom: 3rem;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .entry.visible { opacity: 1; transform: translateY(0); }
+    .entry .seal {
+      grid-column: 2;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #DDBB77, var(--gold) 60%, #8f7238 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fraunces', serif;
+      font-size: .62rem;
+      font-weight: 600;
+      color: #3a2c10;
+      text-align: center;
+      line-height: 1.1;
+      padding: 4px;
+      box-shadow: 0 3px 10px rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.15);
+      z-index: 2;
+      margin-top: .4rem;
+      justify-self: center;
+    }
+    .entry .card {
+      background: var(--parchment-2);
+      overflow: hidden;
+    }
+    .entry:nth-child(odd) .card { grid-column: 1; text-align: right; justify-self: end; }
+    .entry:nth-child(even) .card { grid-column: 3; text-align: left; justify-self: start; }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      padding: 0;
+      border: 1px solid rgba(36,28,20,.12);
+      box-shadow: 0 8px 22px rgba(23,34,46,.09);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-photo {
+      width: 100%;
+      min-height: 150px;
+      max-height: 520px;
+      background: rgba(36, 28, 20, 0.04);
+      border-bottom: 1px solid rgba(36,28,20,.1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-photo img {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      display: block;
+    }
+    .card-photo-placeholder {
+      width: 100%;
+      min-height: 185px;
+      background: linear-gradient(135deg, #dfd2b2, #c2ad83);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 1rem;
+      text-align: center;
+      color: #6b5a3a;
+      font-size: 0.78rem;
+    }
+    .card-photo-placeholder span {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      color: #4a3d26;
+    }
+    .card-body {
+      padding: 1.25rem 1.35rem 1.45rem;
+    }
+    .card h3 { font-size: 1.25rem; font-weight: 500; margin-bottom: .4rem; }
+    .card p { font-size: .92rem; line-height: 1.55; color: #4a4030; margin: 0; }
+
+    @media (max-width: 720px) {
+      .timeline::before { left: 25px; }
+      .entry { grid-template-columns: 50px 1fr; gap: 0.85rem; margin-bottom: 2.4rem; }
+      .entry .seal { grid-column: 1; width: 50px; height: 50px; font-size: .6rem; }
+      .entry:nth-child(odd) .card,
+      .entry:nth-child(even) .card {
+        grid-column: 2;
+        text-align: left;
+        justify-self: stretch;
+        max-width: 100%;
+      }
+      .card-photo { max-height: 460px; }
+      .card-photo img { max-height: 460px; }
+    }
+
+    /* ---------- GALLERY (ПЕРЕВОРАЧИВАЮЩИЕСЯ ПОЛАРОИДЫ) ---------- */
+    .gallery-section { background: var(--ink); color: var(--text-light); }
+    .gallery-section .section-head .kicker { color: var(--gold); }
+    .gallery-section .section-head h2 { color: var(--text-light); }
+    .gallery-section .section-head p.sub-desc { color: #9AA5B0; }
+    .gallery {
+      max-width: 960px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 1.6rem 1.1rem;
+      padding-top: .5rem;
+    }
+    .polaroid-flip {
+      width: 100%;
+      max-width: 225px;
+      height: 270px;
+      perspective: 1000px;
+      justify-self: center;
+      cursor: pointer;
+      transform: rotate(var(--rot, 0deg));
+      transition: transform .3s ease;
+    }
+    .polaroid-flip:nth-child(odd) { --rot: -2deg; }
+    .polaroid-flip:nth-child(even) { --rot: 1.8deg; }
+    .polaroid-flip:hover { transform: rotate(0deg) scale(1.03); }
+
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .polaroid-flip.flipped .polaroid-inner {
+      transform: rotateY(180deg);
+    }
+    .polaroid-front, .polaroid-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #fff;
+      padding: .55rem .55rem 1.4rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .polaroid-front .frame {
+      width: 100%;
+      height: 185px;
+      background: #231d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Work Sans', sans-serif;
+      font-size: .75rem;
+      color: #d7c9a3;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .polaroid-front .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .polaroid-front .frame.empty-slot {
+      background: linear-gradient(135deg, #d7c9a3, #b7a074);
+      color: #5c4d32;
+      padding: .8rem;
+    }
+    .flip-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(23,34,46,.78);
+      color: #F1E9D4;
+      font-size: .65rem;
+      padding: 2px 6px;
+      border-radius: 3px;
+      z-index: 2;
+    }
+    .polaroid-front .cap {
+      display: block;
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: 1.12rem;
+      line-height: 1.15;
+      color: #3a3226;
+      margin-top: .45rem;
+    }
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: #FAF5E8;
+      padding: .9rem;
+      justify-content: space-between;
+      border: 1px solid rgba(198,161,91,.35);
+      overflow-y: auto;
+    }
+    .polaroid-back .back-date {
+      font-size: .68rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--rose);
+      border-bottom: 1px dashed rgba(36,28,20,.2);
+      padding-bottom: .25rem;
+      margin-bottom: .35rem;
+    }
+    .polaroid-back .back-note {
+      font-family: 'Caveat', cursive;
+      font-size: 1.12rem;
+      line-height: 1.25;
+      color: #2f2619;
+      margin: auto 0;
+    }
+    .polaroid-back .back-hint {
+      font-size: .62rem;
+      color: #8A7247;
+      text-align: right;
+      margin-top: .35rem;
+    }
+
+    /* ---------- FAVORITES & ВИНИЛОВАЯ ПЛАСТИНКА ---------- */
+    .favorites-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+    .favorite-card {
+      background: var(--parchment-2);
+      border: 1px solid rgba(36,28,20,.1);
+      box-shadow: 0 8px 22px rgba(23,34,46,.08);
+      padding: 1.3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .favorite-img {
+      width: 100%;
+      height: 185px;
+      background-color: #231d16;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,.08);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #d7c9a3;
+      font-size: .82rem;
+    }
+    .favorite-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .favorite-card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin: 0 0 0.5rem;
+      color: var(--ink);
+    }
+    .favorite-card p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #4a4030;
+      margin: 0;
+    }
+
+    /* Винил */
+    .vinyl-stage {
+      background: radial-gradient(circle at center, #2d3d4e 0%, #17222E 100%);
+      cursor: pointer;
+    }
+    .vinyl-disc {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center, #141414 0px, #141414 3px, #262626 4px, #141414 5px);
+      box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform .3s ease;
+    }
+    .vinyl-disc.spinning {
+      animation: spinVinyl 4s linear infinite;
+    }
+    .vinyl-label {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e5c483, var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .65rem;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 2px rgba(23,34,46,.3);
+    }
+    .vinyl-label::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink);
+      position: absolute;
+    }
+    .vinyl-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(198,161,91,.95);
+      color: var(--ink);
+      border: none;
+      border-radius: 20px;
+      padding: 6px 12px;
+      min-height: 32px;
+      font-size: .75rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'Work Sans', sans-serif;
+    }
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .floating-note {
+      position: absolute;
+      color: var(--gold);
+      font-size: 1.1rem;
+      pointer-events: none;
+      animation: floatNote 2.2s ease-out forwards;
+    }
+    @keyframes floatNote {
+      0% { opacity: 0; transform: translateY(0) scale(.7); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-75px) translateX(var(--dx, 15px)) scale(1.15); }
+    }
+
+    /* ---------- СКРЕТЧ-КУПОН ---------- */
+    .scratch-section-wrap {
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .coupon-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 210px;
+      margin: 0 auto;
+      background: var(--parchment-2);
+      border: 2px dashed var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(23,34,46,.12);
+      overflow: hidden;
+      user-select: none;
+    }
+    .coupon-secret {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.3rem;
+      text-align: center;
+    }
+    .coupon-secret .tag {
+      font-size: .72rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: .4rem;
+    }
+    .coupon-secret h3 {
+      font-size: 1.4rem;
+      color: var(--ink);
+      margin-bottom: .4rem;
+    }
+    .coupon-secret p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.28rem;
+      color: #4a4030;
+      margin: 0;
+    }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity .6s ease;
+    }
+    .coupon-actions {
+      margin-top: 1rem;
+    }
+    .coupon-new-btn {
+      background: transparent;
+      border: 1px solid var(--thread);
+      color: var(--text-dark);
+      padding: .65rem 1.25rem;
+      min-height: 44px;
+      border-radius: 4px;
+      font-size: .88rem;
+      cursor: pointer;
+    }
+    .coupon-new-btn:hover {
+      background: var(--thread);
+      color: #fff;
+    }
+
+    /* ============================================================
+       ПРОЗРАЧНЫЙ ШАР ВОСПОМИНАНИЙ (ПОЛНОЭКРАННЫЙ СЛАЙД С ФОНОВЫМ ФОТО)
+       ============================================================ */
+    .orb-section {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 35%, #233649 0%, var(--ink) 75%);
+      color: var(--text-light);
+      overflow: hidden;
+      padding: 3.5rem 1.25rem;
+    }
+
+    /* Полноэкранный фоновый слой для фотографий из шара с размытой подложкой под любые пропорции фото */
+    .orb-bg-photo {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+      background: #0f1720;
+    }
+    .orb-bg-backdrop {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) brightness(0.45);
+      transform: scale(1.08);
+      z-index: 1;
+    }
+    .orb-bg-photo img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    /* Винтажная полноэкранная подложка-заглушка, если путь к фото ещё не задан */
+    .orb-bg-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at center, #2f4358 0%, #15202b 100%);
+      position: relative;
+    }
+    .orb-bg-placeholder::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(198, 161, 91, 0.35);
+      pointer-events: none;
+    }
+    .orb-bg-placeholder .bg-mem-num {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 12vw, 6.5rem);
+      font-weight: 500;
+      color: rgba(198, 161, 91, 0.2);
+      line-height: 1.1;
+      padding: 0 1.5rem;
+      user-select: none;
+    }
+
+    /* Верхний заголовок «Шар воспоминаний», который при остановке шара становится полупрозрачным, но не исчезает */
+    .orb-top-header {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 2rem;
+      transition: opacity 0.85s ease;
+    }
+    .orb-top-header .kicker {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: var(--gold);
+      display: block;
+      margin-bottom: .25rem;
+      transition: opacity 0.85s ease;
+    }
+    .orb-top-header h2 {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 500;
+      color: var(--text-light);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+    }
+    .orb-top-header p.sub-desc {
+      font-size: .9rem;
+      color: #B9C2CC;
+      margin-top: .5rem;
+      transition: opacity 0.85s ease;
+    }
+    .orb-section.photo-revealed .orb-top-header {
+      opacity: 0.38;
+    }
+    .orb-section.photo-revealed .orb-top-header .kicker,
+    .orb-section.photo-revealed .orb-top-header p.sub-desc {
+      opacity: 0;
+    }
+
+    /* Слой с шаром и нижней надписью */
+    .orb-ui-layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+    .orb-section.photo-revealed .orb-ui-layer {
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+
+    .orb-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .orb-stage {
+      position: relative;
+      width: min(350px, 78vw);
+      height: min(350px, 78vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Внешнее декоративное латунное кольцо астролябии */
+    .orb-astrolabe-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(198, 161, 91, 0.45);
+      box-shadow:
+        0 0 40px rgba(198, 161, 91, 0.16),
+        inset 0 0 22px rgba(198, 161, 91, 0.1);
+      pointer-events: none;
+    }
+    .orb-astrolabe-ring::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(198, 161, 91, 0.35);
+    }
+
+    /* Верхняя стрелка-указатель */
+    .orb-pointer {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 32px;
+      z-index: 15;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65));
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+    .orb-pointer.tick {
+      transform: translateX(-50%) rotate(-12deg);
+    }
+
+    /* Прозрачная стеклянная сфера */
+    .crystal-orb {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(198, 161, 91, 0.08) 32%,
+        rgba(23, 34, 46, 0.35) 72%,
+        rgba(12, 18, 26, 0.72) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 2px solid rgba(235, 210, 155, 0.55);
+      box-shadow:
+        inset 0 18px 34px rgba(255, 255, 255, 0.25),
+        inset 0 -22px 38px rgba(10, 16, 24, 0.75),
+        inset 0 0 24px rgba(198, 161, 91, 0.28),
+        0 22px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .orb-stage:hover .crystal-orb {
+      transform: scale(1.02);
+    }
+
+    /* Вращающийся диск с 10 секторами внутри шара */
+    .orb-wheel-rotor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+    .orb-wheel-rotor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Стеклянный блик поверх вращающегося колеса */
+    .orb-glass-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 28% 20%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 32%, transparent 56%),
+        radial-gradient(circle at 75% 82%, rgba(198, 161, 91, 0.18) 0%, transparent 45%);
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* Подставка под шар */
+    .orb-pedestal {
+      width: 175px;
+      height: 26px;
+      margin-top: -10px;
+      background: linear-gradient(180deg, #8a6d38 0%, #c6a15b 45%, #5c461e 100%);
+      border-radius: 50% 50% 12px 12px / 35% 35% 65% 65%;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+      border-top: 1px solid rgba(255, 240, 200, 0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Центральный небольшой круг с надписью «Крутить шар» */
+    .orb-center-gem {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f0d496, var(--gold) 62%, #7d612c 100%);
+      border: 2px solid #fff3d6;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        inset 0 0 10px rgba(255, 255, 255, 0.45);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2c200b;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 0.4rem;
+      transition: transform 0.25s ease, box-shadow 0.4s ease, opacity 0.8s ease, background 0.8s ease;
+    }
+    .orb-center-gem:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+    .orb-center-gem span {
+      font-family: 'Fraunces', serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    /* В момент остановки шара круг «Крутить шар» становится прозрачным, чтобы не перекрывать фото */
+    .orb-section.photo-revealed .orb-center-gem {
+      opacity: 0.34;
+      background: rgba(23, 34, 46, 0.32);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: var(--parchment-2);
+      border-color: rgba(235, 210, 155, 0.55);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+    .orb-section.photo-revealed .orb-center-gem:hover,
+    .orb-section.photo-revealed .orb-center-gem:active {
+      opacity: 0.88;
+    }
+
+    /* Нижняя поэтическая надпись под шаром */
+    .orb-quote-line {
+      margin-top: 1.8rem;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.5rem, 4.5vw, 2.15rem);
+      color: var(--parchment-2);
+      text-align: center;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      max-width: 600px;
+      padding: 0 0.5rem;
+    }
+
+    /* ---------- КАПСУЛА ВРЕМЕНИ ---------- */
+    .capsule-box {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--ink);
+      color: var(--text-light);
+      padding: 2.2rem 1.4rem;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid rgba(198,161,91,.35);
+      box-shadow: 0 14px 36px rgba(23,34,46,.18);
+    }
+    .capsule-icon {
+      font-size: 2rem;
+      margin-bottom: .5rem;
+      display: block;
+    }
+    .capsule-box h3 {
+      font-size: clamp(1.3rem, 4vw, 1.5rem);
+      color: var(--gold);
+      margin-bottom: .5rem;
+    }
+    .capsule-box p {
+      font-size: .92rem;
+      color: #B9C2CC;
+      margin: 0 0 1.4rem;
+    }
+    .capsule-timer {
+      display: flex;
+      justify-content: center;
+      gap: .65rem;
+      flex-wrap: wrap;
+    }
+    .time-unit {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(198,161,91,.3);
+      padding: .7rem .85rem;
+      min-width: 68px;
+      border-radius: 4px;
+    }
+    .time-unit span {
+      display: block;
+      font-family: 'Fraunces', serif;
+      font-size: 1.55rem;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .time-unit small {
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #9AA5B0;
+    }
+    .capsule-unlocked-msg {
+      display: none;
+      margin-top: 1.4rem;
+      padding: 1.2rem;
+      background: rgba(198,161,91,.12);
+      border-radius: 4px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.45rem;
+      color: var(--parchment-2);
+    }
+
+    /* ---------- LETTER (ЗАПЕЧАТАННЫЙ КОНВЕРТ) ---------- */
+    .letter-section { display: flex; flex-direction: column; align-items: center; }
+    .envelope-container {
+      max-width: 640px;
+      width: 100%;
+      position: relative;
+    }
+    .envelope-closed {
+      background: linear-gradient(145deg, #e7d8b5, #d5c195);
+      border: 1px solid rgba(36,28,20,.18);
+      box-shadow: 0 14px 34px rgba(23,34,46,.15);
+      padding: 3.2rem 1.5rem;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .envelope-closed:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(23,34,46,.2);
+    }
+    .envelope-closed::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 55%;
+      background: linear-gradient(to bottom, rgba(255,255,255,.25), rgba(0,0,0,.04));
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      pointer-events: none;
+    }
+    .wax-seal-btn {
+      position: relative;
+      z-index: 2;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 35% 30%, #c85a66, #963540 65%, #661d26 100%);
+      color: #f6e6c8;
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(102, 29, 38, .45), inset 0 0 0 4px rgba(255,255,255,.14);
+      transition: transform .25s ease;
+    }
+    .envelope-closed:hover .wax-seal-btn {
+      transform: scale(1.07);
+    }
+    .envelope-label {
+      position: relative;
+      z-index: 2;
+      margin-top: 1.2rem;
+      font-family: 'Caveat', cursive;
+      font-size: 1.45rem;
+      color: #3a2e1f;
+    }
+    .envelope-sub {
+      position: relative;
+      z-index: 2;
+      font-size: .78rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #6b5a42;
+      margin-top: .3rem;
+    }
+
+    .letter {
+      display: none;
+      max-width: 640px;
+      background: var(--parchment-2);
+      padding: 2.5rem 1.5rem;
+      border: 1px solid rgba(36,28,20,.12);
+      box-shadow: 0 14px 34px rgba(23,34,46,.12);
+      position: relative;
+      animation: unfoldLetter .75s ease forwards;
+    }
+    @media (min-width: 600px) {
+      .letter { padding: 3rem 2.6rem; }
+    }
+    @keyframes unfoldLetter {
+      from { opacity: 0; transform: translateY(16px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .letter::before {
+      content: "";
+      position: absolute; top: -12px; left: 50%;
+      transform: translateX(-50%);
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c85a66, #963540 65%, #661d26 100%);
+      box-shadow: 0 3px 8px rgba(0,0,0,.25);
+    }
+    .letter p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.38rem;
+      line-height: 1.55;
+      color: #332a1c;
+      margin: 0 0 1rem;
+    }
+    .letter .letter-salutation {
+      font-size: 1.55rem;
+      color: var(--ink);
+      margin-bottom: .9rem;
+    }
+    .letter .letter-ps {
+      margin-top: 1.15rem;
+      padding-top: .95rem;
+      border-top: 1px dashed rgba(36, 28, 20, 0.22);
+      font-size: 1.32rem;
+      color: #453826;
+    }
+    .letter .sign {
+      text-align: right;
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      color: var(--rose);
+      margin-top: 1.2rem;
+    }
+
+    /* ---------- TOAST & SHARE BTN ---------- */
+    .toast-msg {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--parchment-2);
+      border: 1px solid var(--gold);
+      padding: .75rem 1.4rem;
+      border-radius: 30px;
+      font-size: .88rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease, transform .3s ease;
+      z-index: 1200;
+      white-space: nowrap;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .share-block {
+      text-align: center;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+      padding: 0 1rem;
+    }
+    .share-btn {
+      padding: 0.75rem 1.4rem;
+      min-height: 44px;
+      border: 1px solid var(--thread);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 4px;
+      font-family: 'Work Sans', sans-serif;
+      font-size: 0.92rem;
+      transition: all .2s ease;
+    }
+    .share-btn:hover { background: var(--thread); color: #fff; }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      padding: 2.2rem 1.25rem;
+      text-align: center;
+      color: #6a6a6a;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(36,28,20,.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO С МЕРЦАЮЩИМИ ЗВЁЗДАМИ И ЗВЕЗДОПАДОМ -->
+  <section class="hero" id="hero-section">
+    <canvas id="starfield-canvas"></canvas>
+    <span class="hero-eyebrow">То, что случилось однажды 16.06.2025...</span>
+    <div class="hero-names">
+      <span>Ольга</span>
+      <span class="amp">&</span>
+      <span>Виктор</span>
+    </div>
+    <p class="hero-sub">Наша история</p>
+    <div class="hero-counter">
+      <span class="num" id="days-counter">0</span>
+      <span class="label">дней вместе</span>
+    </div>
+    <div class="scroll-hint">
+      <span>Прокрутите вниз</span>
+      <span class="scroll-arrow">↓</span>
+    </div>
+  </section>
+
+  <!-- TIMELINE (ФОТО НАД ПОСТОМ + ВСЕ ВАШИ СОБЫТИЯ) -->
+  <section class="section">
+    <div class="section-head">
+      <span class="kicker">глава первая</span>
+      <h2>Как всё начиналось</h2>
+    </div>
+    <div class="timeline">
+      <!-- 1. Первая встреча в контакте -->
+      <div class="entry">
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/1.jpg" alt="Первая встреча в контакте">
+          </div>
+          <div class="card-body">
+            <h3>Первая встреча в контакте</h3>
+            <p>Мы встретились в сети ты поставила мне лайк а я ответил что ты тоже мне пока нравишься))) - ты ответила мне голосовым, а я впервые услышал твою улыбку и влюбился в неё))</p>
+          </div>
+        </div>
+        <div class="seal">06.25</div>
+      </div>
+
+      <!-- 2. Первое свидание -->
+      <div class="entry">
+        <div class="seal">июнь<br>2025</div>
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/2.jpg" alt="Первое свидание">
+          </div>
+          <div class="card-body">
+            <h3>Первое свидание</h3>
+            <p>Я побаивался нашего первого свидания, потому что на тот момент не был на свиданиях больше 10 лет . И ты чувствовала это, и отправила мне вот такую провокацию , перед которой я просто не смог устоять 😍</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Парки -->
+      <div class="entry">
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/3.jpg" alt="Парки">
+          </div>
+          <div class="card-body">
+            <h3>Парки</h3>
+            <p>Первое наше свидание мы провели в парке и второе и третье )))) мы начали путешествовать по паркам, но на самом деле было всё равно куда ехать только бы вместе ☺️</p>
+          </div>
+        </div>
+        <div class="seal">июнь<br>2025</div>
+      </div>
+
+      <!-- 4. Без комментариев….❤️ -->
+      <div class="entry">
+        <div class="seal">3<br>сент</div>
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/4.jpg" alt="Без комментариев">
+          </div>
+          <div class="card-body">
+            <h3>Без комментариев….❤️</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Первый совместный маленький отпуск -->
+      <div class="entry">
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/5.jpg" alt="Первый совместный маленький отпуск">
+          </div>
+          <div class="card-body">
+            <h3>Первый совместный маленький отпуск</h3>
+            <p>Маленький и долгожданный 13 сентября г. Тверь</p>
+          </div>
+        </div>
+        <div class="seal">13<br>сент</div>
+      </div>
+
+      <!-- 6. Первые новогодние праздники -->
+      <div class="entry">
+        <div class="seal">янв<br>2026</div>
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/6.jpg" alt="Первые новогодние праздники">
+          </div>
+          <div class="card-body">
+            <h3>Первые новогодние праздники</h3>
+            <p>Будто мы были вдвоем на необитаемом острове где никого нет кроме нас в этом маленьком мире</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Первый наш поезд в Нижний Новгород -->
+      <div class="entry">
+        <div class="card">
+          <div class="card-photo">
+            <img src="photos/7.jpg" alt="Первый наш поезд в Нижний Новгород">
+          </div>
+          <div class="card-body">
+            <h3>Первый наш поезд в Нижний Новгород</h3>
+            <p>Мы ехали в плацкарте совсем одни, как будто бы всё было подстроено специально для нас)))</p>
+          </div>
+        </div>
+        <div class="seal">май<br>2026</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY (ПЕРЕВОРАЧИВАЮЩИЕСЯ ПОЛАРОИДЫ) -->
+  <section class="section gallery-section">
+    <div class="section-head">
+      <span class="kicker">глава вторая</span>
+      <h2>Моменты, которые мы поймали</h2>
+      <p class="sub-desc">Нажмите на любую карточку, чтобы прочитать запись на обороте</p>
+    </div>
+    <div class="gallery">
+      <div class="polaroid-flip" onclick="this.classList.toggle('flipped')">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <div class="frame">
+              <img src="photos/8.jpg" alt="6 мая 2026 мои 40 лет">
+              <span class="flip-badge">↻ оборот</span>
+            </div>
+            <span class="cap">6 мая 2026 мои 40 лет</span>
+          </div>
+          <div class="polaroid-back">
+            <span class="back-date">6 мая 2026</span>
+            <p class="back-note">«Я очень давно не отмечал свой день рождения, а ты устроила его мне сама, это было волшебно, я как будто бы улетел в детство на этих шарах. Спасибо тебе, любимая моя».</p>
+            <span class="back-hint">нажмите, чтобы вернуть ↺</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-flip" onclick="this.classList.toggle('flipped')">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <div class="frame">
+              <img src="photos/9.jpg" alt="Примеряя луки">
+              <span class="flip-badge">↻ оборот</span>
+            </div>
+            <span class="cap">Примеряя луки</span>
+          </div>
+          <div class="polaroid-back">
+            <span class="back-date">Примеряя луки</span>
+            <p class="back-note">«Примерочные вместе с тобой — это отдельный вид удовольствия, который нельзя променять ни на что 🤗».</p>
+            <span class="back-hint">нажмите, чтобы вернуть ↺</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-flip" onclick="this.classList.toggle('flipped')">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <div class="frame">
+              <img src="photos/10.jpg" alt="Наши Закаты">
+              <span class="flip-badge">↻ оборот</span>
+            </div>
+            <span class="cap">Наши Закаты</span>
+          </div>
+          <div class="polaroid-back">
+            <span class="back-date">Наши Закаты</span>
+            <p class="back-note">«Какие же красивые были этим летом закаты, мне кажется, раньше таких закатов я не видел, пока не встретил тебя».</p>
+            <span class="back-hint">нажмите, чтобы вернуть ↺</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-flip" onclick="this.classList.toggle('flipped')">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <div class="frame">
+              <img src="photos/11.jpg" alt="Ремонтная бригада">
+              <span class="flip-badge">↻ оборот</span>
+            </div>
+            <span class="cap">Ремонтная бригада</span>
+          </div>
+          <div class="polaroid-back">
+            <span class="back-date">Ремонтная бригада</span>
+            <p class="back-note">«А сколько всего мы построили и переделали, правда как будто бы бригада ремонтников, но как же я любил всё это мастерить вместе с тобой)))))».</p>
+            <span class="back-hint">нажмите, чтобы вернуть ↺</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAVORITES + ВИНИЛ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="kicker">глава третья</span>
+      <h2>Наши любимые моменты</h2>
+    </div>
+    <div class="favorites-grid">
+      <div class="favorite-card">
+        <div class="favorite-img vinyl-stage" id="vinyl-stage" onclick="toggleMusicBox()">
+          <div class="vinyl-disc" id="vinyl-disc">
+            <div class="vinyl-label"></div>
+          </div>
+          <button type="button" class="vinyl-btn" id="vinyl-btn">▶ Включить</button>
+          <audio id="our-song-audio" src="music/song.mp3" preload="metadata" loop></audio>
+        </div>
+        <h3>Наша песня</h3>
+      </div>
+      <div class="favorite-card">
+        <div class="favorite-img">
+          <img src="photos/12.jpg" alt="Наш фильм">
+        </div>
+        <h3>Наш фильм</h3>
+        <p>Фильмов у нас было очень много, а вот первый наш фильм который мы посмотрели вместе, у нас один. И смотрели мы его в кинотеатре. а после фильма мы вышли в какие то застенки)) в общем еле выбрались оттуда 🤣</p>
+      </div>
+      <div class="favorite-card">
+        <div class="favorite-img">
+          <img src="photos/13.jpg" alt="Наше место">
+        </div>
+        <h3>Наше место</h3>
+        <p>Твой балкон стал нашим местом, и сколько там было выкурено сигарет и наполнено банок бычков и сколько всего там было обговорено. Были ссоры и любовь и счастье. Целый мир на площади 2 м2</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- СКРЕТЧ-КУПОН НА СВИДАНИЕ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="kicker">маленький сюрприз</span>
+      <h2>Купон на следующее свидание</h2>
+      <p class="sub-desc">Сотрите золотистый слой пальцем или курсором, чтобы узнать желание</p>
+    </div>
+    <div class="scratch-section-wrap">
+      <div class="coupon-card">
+        <div class="coupon-secret">
+          <span class="tag">Официальный купон любви</span>
+          <h3 id="coupon-title">Завтрак в постель</h3>
+          <p id="coupon-desc">Действует в любое выходное утро без срока давности</p>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+      <div class="coupon-actions">
+        <button type="button" class="coupon-new-btn" onclick="resetScratchCoupon()">↻ Вытянуть другой купон</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ПРОЗРАЧНЫЙ ШАР ВОСПОМИНАНИЙ (ФОТО НА ВЕСЬ ЭКРАН СЛАЙДА)
+       ============================================================ -->
+  <section class="section orb-section" id="orb-section">
+    <!-- Полноэкранный фон слайда для фотографии воспоминания -->
+    <div class="orb-bg-photo" id="orb-bg-photo"></div>
+
+    <!-- Верхний заголовок (в момент остановки шара становится полупрозрачным, но не исчезает полностью) -->
+    <div class="orb-top-header">
+      <span class="kicker">сфера нашей судьбы</span>
+      <h2>Шар воспоминаний</h2>
+      <p class="sub-desc">Нажмите на прозрачный шар, чтобы раскрутить колесо. Он остановится на одном из 10 мест и раскроет кадр во весь экран</p>
+    </div>
+
+    <!-- Слой с шаром и нижней надписью, плавно исчезающий при остановке шара -->
+    <div class="orb-ui-layer" id="orb-ui-layer">
+      <div class="orb-arena">
+        <div class="orb-stage" id="orb-stage" onclick="spinMemoryOrb()" role="button" tabindex="0" aria-label="Раскрутить шар воспоминаний">
+          <div class="orb-astrolabe-ring"></div>
+
+          <!-- Золотая стрелка-указатель сверху -->
+          <svg class="orb-pointer" id="orb-pointer" viewBox="0 0 28 34" fill="none">
+            <path d="M14 33L3 8L14 13L25 8L14 33Z" fill="#C6A15B" stroke="#FFF3D6" stroke-width="1.5"/>
+            <circle cx="14" cy="7" r="4" fill="#C97B84" stroke="#FFF3D6" stroke-width="1.2"/>
+          </svg>
+
+          <!-- Прозрачная стеклянная сфера -->
+          <div class="crystal-orb">
+            <div class="orb-wheel-rotor" id="orb-wheel-rotor">
+              <svg id="orb-svg" viewBox="0 0 400 400"></svg>
+            </div>
+            <div class="orb-glass-glare"></div>
+          </div>
+        </div>
+
+        <div class="orb-pedestal"></div>
+      </div>
+
+      <p class="orb-quote-line">Счастье — это когда мы есть друг у друга...</p>
+    </div>
+
+    <!-- Центральный небольшой круг с надписью «Крутить шар» (становится прозрачным в момент остановки) -->
+    <button type="button" class="orb-center-gem" id="orb-center-gem" onclick="spinMemoryOrb()" aria-label="Крутить шар">
+      <span id="orb-gem-text">Крутить<br>шар</span>
+    </button>
+  </section>
+
+  <!-- КАПСУЛА ВРЕМЕНИ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="kicker">взгляд в будущее</span>
+      <h2>Капсула времени</h2>
+    </div>
+    <div class="capsule-box">
+      <span class="capsule-icon" id="capsule-lock">🔒</span>
+      <h3>Откроется в нашу следующую годовщину</h3>
+      <p>До 16 июня 2027 года осталось:</p>
+      <div class="capsule-timer" id="capsule-timer">
+        <div class="time-unit"><span id="cap-days">00</span><small>дней</small></div>
+        <div class="time-unit"><span id="cap-hours">00</span><small>часов</small></div>
+        <div class="time-unit"><span id="cap-mins">00</span><small>минут</small></div>
+        <div class="time-unit"><span id="cap-secs">00</span><small>секунд</small></div>
+      </div>
+      <div class="capsule-unlocked-msg" id="capsule-unlocked-msg">
+        🎉 С годовщиной! Секретное послание открыто: «Впереди у нас ещё тысяча таких же счастливых лет вместе!»
+      </div>
+    </div>
+  </section>
+
+  <!-- LETTER (ЗАПЕЧАТАННЫЙ КОНВЕРТ) -->
+  <section class="section letter-section">
+    <div class="section-head" style="margin-bottom: 2rem;">
+      <span class="kicker">глава четвёртая</span>
+      <h2>Письмо для тебя</h2>
+    </div>
+
+    <div class="envelope-container">
+      <div class="envelope-closed" id="envelope-closed" onclick="openLetter()">
+        <button type="button" class="wax-seal-btn" aria-label="Сломать сургучную печать">О &amp; В</button>
+        <div class="envelope-label">Лично в руки</div>
+      </div>
+
+      <div class="letter" id="opened-letter">
+        <p class="letter-salutation">Дорогая моя, милая Ольга!</p>
+        <p>Не раз, предаваясь тихим мечтаниям, я мысленно возвращаюсь к первой нашей встрече. Ты была тогда поистине обворожительна🥰!</p>
+        <p>Но мог ли я в ту минуту вообразить, какая буря возвышенных чувств пробудится в моей груди❤️? Даже тогда, когда я впервые осмелился заключить тебя в свои объятия, я еще не ведал всей глубины грядущей страсти.</p>
+        <p>Верно, то первое прикосновение и стало той тайной искрой💥, из коей возгорелось нынешнее пламя🔥. Ныне оно пылает всё ярче, даруя нам живительное тепло даже в самую лютую стужу. Однако у сей стихии есть и иная, грозная сторона: безрассудный огонь способен обжечь и принести мучительные страдания😢. Лишь постигнув сию истину, мы вдвоем сумеем бережно хранить его ровный, благодатный жар — дабы он неизменно озарял наш жизненный путь, согревал в дороге и питал наш скромный домашний очаг.</p>
+        <p>Ольга, я люблю тебя безмерно и благословляю судьбу за то, что ты есть в моей жизни🙂!</p>
+        <p class="letter-ps">P. S. Помнится мне, в ту самую минуту после объятия я невольно коснулся твоей щиколотки. То мгновение исполнено было для меня трепетного волнения — и ОЧЕНЬ ГЛУБОКО запало в душу, коли по прошествии стольких лет сие воспоминание всё так же живо в моей памяти❤️…</p>
+        <div class="sign">Ты есть моя любовь ❤️</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHARE -->
+  <div class="share-block">
+    <button type="button" class="share-btn" onclick="copyPageLink()">🔗 Скопировать ссылку</button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-msg" id="toast-msg"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© сделано с любовью · 2026.</p>
+  </footer>
+
+  <script>
+    /* ============================================================
+       1. СЧЁТЧИК ДНЕЙ ВМЕСТЕ
+       ============================================================ */
+    const startDate = new Date('2025-06-16T00:00:00');
+    const counterEl = document.getElementById('days-counter');
+    function updateCounter() {
+      const now = new Date();
+      const diff = now - startDate;
+      const days = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+      counterEl.textContent = days;
+    }
+    updateCounter();
+    setInterval(updateCounter, 86400000);
+
+    /* ============================================================
+       2. ПОЯВЛЕНИЕ КАРТОЧЕК ТАЙМЛАЙНА ПРИ СКРОЛЛЕ
+       ============================================================ */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.entry').forEach(el => observer.observe(el));
+
+    /* ============================================================
+       3. МЕРЦАЮЩИЕ ЗВЁЗДОЧКИ + ПЕРИОДИЧЕСКИЙ ХАОТИЧНЫЙ ЗВЕЗДОПАД В HERO
+       ============================================================ */
+    (function initStarfield() {
+      const hero = document.getElementById('hero-section');
+      const canvas = document.getElementById('starfield-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const stars = [];
+      const shootingStars = [];
+
+      function resize() {
+        w = canvas.width = hero.offsetWidth;
+        h = canvas.height = hero.offsetHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < 115; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.45,
+          baseAlpha: Math.random() * 0.45 + 0.25,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.025 + 0.008
+        });
+      }
+
+      function spawnShootingStar() {
+        const fromLeft = Math.random() > 0.35;
+        const startX = fromLeft ? Math.random() * w * 0.85 : w * (0.15 + Math.random() * 0.85);
+        const startY = Math.random() * h * 0.45;
+        const angle = fromLeft
+          ? (Math.PI / 6 + Math.random() * (Math.PI / 5))
+          : (Math.PI - Math.PI / 6 - Math.random() * (Math.PI / 5));
+        const speed = 7 + Math.random() * 5;
+
+        shootingStars.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: 55 + Math.random() * 55,
+          life: 1,
+          decay: 0.016 + Math.random() * 0.01
+        });
+      }
+
+      function scheduleNextMeteor() {
+        const delay = 1400 + Math.random() * 2400;
+        setTimeout(() => {
+          spawnShootingStar();
+          if (Math.random() > 0.65) {
+            setTimeout(spawnShootingStar, 260 + Math.random() * 380);
+          }
+          scheduleNextMeteor();
+        }, delay);
+      }
+      setTimeout(spawnShootingStar, 900);
+      scheduleNextMeteor();
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+
+        stars.forEach(s => {
+          s.phase += s.speed;
+          const alpha = Math.max(0.08, Math.min(0.95, s.baseAlpha + Math.sin(s.phase) * 0.35));
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(198, 161, 91, ${alpha})`;
+          ctx.fill();
+        });
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const m = shootingStars[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= m.decay;
+
+          if (m.life <= 0 || m.x < -120 || m.x > w + 120 || m.y > h + 120) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          const norm = Math.hypot(m.vx, m.vy) || 1;
+          const tailX = m.x - (m.vx / norm) * m.len;
+          const tailY = m.y - (m.vy / norm) * m.len;
+
+          const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 243, 214, ${0.9 * m.life})`);
+          grad.addColorStop(0.35, `rgba(198, 161, 91, ${0.55 * m.life})`);
+          grad.addColorStop(1, 'rgba(198, 161, 91, 0)');
+
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 248, 230, ${m.life})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       4. ВИНИЛОВЫЙ ПРОИГРЫВАТЕЛЬ (music/song.mp3 + АНИМАЦИЯ НОТ)
+       ============================================================ */
+    let isPlayingMusic = false;
+    let notesTimer = null;
+
+    function toggleMusicBox() {
+      const disc = document.getElementById('vinyl-disc');
+      const btn = document.getElementById('vinyl-btn');
+      const stage = document.getElementById('vinyl-stage');
+      const audio = document.getElementById('our-song-audio');
+
+      if (!isPlayingMusic) {
+        audio.play().then(() => {
+          isPlayingMusic = true;
+          disc.classList.add('spinning');
+          btn.textContent = '⏸ Пауза';
+
+          notesTimer = setInterval(() => {
+            if (!isPlayingMusic) return;
+            const noteEl = document.createElement('span');
+            noteEl.className = 'floating-note';
+            noteEl.textContent = Math.random() > 0.5 ? '♪' : '♫';
+            noteEl.style.left = (35 + Math.random() * 30) + '%';
+            noteEl.style.bottom = '45%';
+            noteEl.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+            stage.appendChild(noteEl);
+            setTimeout(() => noteEl.remove(), 2200);
+          }, 700);
+        }).catch(() => {
+          showToast('Не удалось воспроизвести music/song.mp3');
+        });
+      } else {
+        isPlayingMusic = false;
+        audio.pause();
+        disc.classList.remove('spinning');
+        btn.textContent = '▶ Включить';
+        clearInterval(notesTimer);
+      }
+    }
+
+    /* ============================================================
+       5. СКРЕТЧ-КУПОН НА СВИДАНИЕ (CANVAS + TOUCH)
+       ============================================================ */
+    const couponsList = [
+      { title: 'Завтрак в постель', desc: 'Свежий кофе, круассаны и никакого будильника' },
+      { title: 'Киновечер без споров', desc: 'Ты выбираешь любой фильм, а я отвечаю за вкусняшки' },
+      { title: 'Ужин при свечах', desc: 'Любимое блюдо и тёплый вечер только для нас двоих' },
+      { title: 'Спонтанная прогулка', desc: 'Едем встречать закат в любое место, куда покажешь пальцем' }
+    ];
+    let couponIdx = 0;
+
+    function initScratchCard() {
+      const canvas = document.getElementById('scratch-canvas');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 420;
+      canvas.height = rect.height || 210;
+      canvas.style.opacity = '1';
+      canvas.style.pointerEvents = 'auto';
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#d8b775');
+      grad.addColorStop(0.5, '#b8924a');
+      grad.addColorStop(1, '#cfa963');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#3a2c10';
+      ctx.font = '500 15px "Fraunces", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ Потрите здесь, чтобы открыть ✨', canvas.width / 2, canvas.height / 2 + 5);
+
+      let isDrawing = false;
+      let strokes = 0;
+
+      function scratch(x, y) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        strokes++;
+        if (strokes > 34) {
+          canvas.style.opacity = '0';
+          canvas.style.pointerEvents = 'none';
+        }
+      }
+
+      function getCoords(e) {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      }
+
+      canvas.onmousedown = (e) => { isDrawing = true; const p = getCoords(e); scratch(p.x, p.y); };
+      canvas.onmousemove = (e) => { if (!isDrawing) return; const p = getCoords(e); scratch(p.x, p.y); };
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const p = getCoords(e);
+        scratch(p.x, p.y);
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const p = getCoords(e);
+        scratch(p.x, p.y);
+      };
+      canvas.ontouchend = () => { isDrawing = false; };
+    }
+
+    function resetScratchCoupon() {
+      couponIdx = (couponIdx + 1) % couponsList.length;
+      document.getElementById('coupon-title').textContent = couponsList[couponIdx].title;
+      document.getElementById('coupon-desc').textContent = couponsList[couponIdx].desc;
+      initScratchCard();
+    }
+    window.addEventListener('load', initScratchCard);
+
+    /* ============================================================
+       6. ПРОЗРАЧНЫЙ ШАР ВОСПОМИНАНИЙ (10 СЕКТОРОВ И ФОТО 14–23)
+       ============================================================ */
+    const orbMemories = [
+      { num: 1,  title: 'Счастье',  photo: 'photos/14.jpg' },
+      { num: 2,  title: 'Дача',     photo: 'photos/15.jpg' },
+      { num: 3,  title: 'Отдых',    photo: 'photos/16.jpg' },
+      { num: 4,  title: '14 июля',  photo: 'photos/17.jpg' },
+      { num: 5,  title: 'Зоопарки', photo: 'photos/18.jpg' },
+      { num: 6,  title: 'Города',   photo: 'photos/19.jpg' },
+      { num: 7,  title: 'Закаты',   photo: 'photos/20.jpg' },
+      { num: 8,  title: 'Непогода', photo: 'photos/21.jpg' },
+      { num: 9,  title: 'Родина',   photo: 'photos/22.jpg' },
+      { num: 10, title: 'Водопад',  photo: 'photos/23.jpg' }
+    ];
+
+    let orbRotation = 0;
+    let isOrbSpinning = false;
+    let remainingIndices = [];
+    let lastShownIndex = -1;
+
+    // Отрисовка 10 прозрачных секторов с названиями внутри SVG шара
+    (function buildOrbWheel() {
+      const svg = document.getElementById('orb-svg');
+      const cx = 200, cy = 200, r = 196;
+      const total = orbMemories.length;
+      const stepDeg = 360 / total;
+
+      orbMemories.forEach((item, i) => {
+        const startDeg = i * stepDeg - 90 - stepDeg / 2;
+        const endDeg = startDeg + stepDeg;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = (endDeg * Math.PI) / 180;
+
+        const x1 = cx + r * Math.cos(startRad);
+        const y1 = cy + r * Math.sin(startRad);
+        const x2 = cx + r * Math.cos(endRad);
+        const y2 = cy + r * Math.sin(endRad);
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+        path.setAttribute('d', d);
+        path.setAttribute('fill', i % 2 === 0 ? 'rgba(198, 161, 91, 0.10)' : 'rgba(201, 123, 132, 0.08)');
+        path.setAttribute('stroke', 'rgba(235, 210, 155, 0.35)');
+        path.setAttribute('stroke-width', '1');
+        svg.appendChild(path);
+
+        const midDeg = i * stepDeg - 90;
+        const midRad = (midDeg * Math.PI) / 180;
+        const textR = 132;
+        const tx = cx + textR * Math.cos(midRad);
+        const ty = cy + textR * Math.sin(midRad);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', tx);
+        text.setAttribute('y', ty);
+        text.setAttribute('fill', '#F5EDD6');
+        text.setAttribute('font-family', 'Fraunces, serif');
+        text.setAttribute('font-size', '14');
+        text.setAttribute('font-weight', '500');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline', 'central');
+        text.setAttribute('transform', `rotate(${i * stepDeg}, ${tx}, ${ty})`);
+        text.textContent = item.title;
+        svg.appendChild(text);
+      });
+    })();
+
+    // Позиционируем центральный круг «Крутить шар» точно по центру стеклянного шара
+    function alignCenterGemToOrb() {
+      const section = document.getElementById('orb-section');
+      const orbStage = document.getElementById('orb-stage');
+      const gem = document.getElementById('orb-center-gem');
+      if (!section || !orbStage || !gem) return;
+
+      const secRect = section.getBoundingClientRect();
+      const orbRect = orbStage.getBoundingClientRect();
+      const centerX = orbRect.left - secRect.left + orbRect.width / 2;
+      const centerY = orbRect.top - secRect.top + orbRect.height / 2;
+
+      gem.style.left = `${centerX}px`;
+      gem.style.top = `${centerY}px`;
+    }
+    window.addEventListener('load', alignCenterGemToOrb);
+    window.addEventListener('resize', alignCenterGemToOrb);
+    window.addEventListener('orientationchange', () => setTimeout(alignCenterGemToOrb, 150));
+
+    function refillOrbPool() {
+      remainingIndices = orbMemories.map((_, idx) => idx);
+      for (let i = remainingIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remainingIndices[i], remainingIndices[j]] = [remainingIndices[j], remainingIndices[i]];
+      }
+      if (remainingIndices.length > 1 && remainingIndices[remainingIndices.length - 1] === lastShownIndex) {
+        [remainingIndices[remainingIndices.length - 1], remainingIndices[0]] =
+          [remainingIndices[0], remainingIndices[remainingIndices.length - 1]];
+      }
+    }
+
+    // Отображение фонового фото на весь слайд без обрезания + мягкая размытая подложка по краям
+    function renderBackgroundMemory(mem) {
+      const bgBox = document.getElementById('orb-bg-photo');
+      if (mem.photo) {
+        bgBox.innerHTML = `
+          <div class="orb-bg-backdrop" style="background-image: url('${mem.photo}');"></div>
+          <img src="${mem.photo}" alt="${mem.title}">
+        `;
+      } else {
+        bgBox.innerHTML = `
+          <div class="orb-bg-placeholder">
+            <div class="bg-mem-num">${mem.title}</div>
+          </div>
+        `;
+      }
+    }
+
+    // Плавная кривая торможения: пик скорости на 32% времени, затем плавное замедление до остановки
+    function spinCurve(t) {
+      return 1 - Math.pow(1 - t, 4.2);
+    }
+
+    function spinMemoryOrb() {
+      if (isOrbSpinning) return;
+      isOrbSpinning = true;
+
+      alignCenterGemToOrb();
+
+      if (remainingIndices.length === 0) {
+        refillOrbPool();
+      }
+
+      const targetIndex = remainingIndices.pop();
+      lastShownIndex = targetIndex;
+
+      const section = document.getElementById('orb-section');
+      const bgPhoto = document.getElementById('orb-bg-photo');
+      const rotor = document.getElementById('orb-wheel-rotor');
+      const pointer = document.getElementById('orb-pointer');
+      const gemText = document.getElementById('orb-gem-text');
+
+      const hadPhotoBefore = section.classList.contains('photo-revealed');
+      if (hadPhotoBefore) {
+        section.classList.remove('photo-revealed');
+      }
+
+      gemText.innerHTML = 'Крутится...';
+
+      // Вычисляем точный угол остановки
+      const stepDeg = 360 / orbMemories.length;
+      const desiredMod = (360 - targetIndex * stepDeg) % 360;
+      const currentMod = ((orbRotation % 360) + 360) % 360;
+      let delta = desiredMod - currentMod;
+      if (delta <= 0) delta += 360;
+
+      const startAngle = orbRotation;
+      const totalAngle = 360 * 5 + delta;
+      const targetAngle = startAngle + totalAngle;
+      const durationMs = 4200;
+
+      // Момент (32% времени), когда колесо достигает пика скорости и начинает плавно замедляться
+      const decelStartT = 0.32;
+      let newPhotoSwapped = false;
+      let lastSectorPassed = Math.floor(startAngle / stepDeg);
+
+      if (!hadPhotoBefore) {
+        renderBackgroundMemory(orbMemories[targetIndex]);
+        bgPhoto.style.opacity = '0';
+      }
+
+      const startTime = performance.now();
+
+      function stepAnimation(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = spinCurve(t);
+        const currentAngle = startAngle + totalAngle * eased;
+
+        rotor.style.transform = `rotate(${currentAngle}deg)`;
+
+        // Лёгкое покачивание верхней стрелки при прохождении каждого сектора
+        const currentSector = Math.floor(currentAngle / stepDeg);
+        if (currentSector !== lastSectorPassed) {
+          lastSectorPassed = currentSector;
+          pointer.classList.add('tick');
+          setTimeout(() => pointer.classList.remove('tick'), 90);
+        }
+
+        // Синхронизация прозрачности фонового фото с фазой замедления колеса
+        if (hadPhotoBefore) {
+          if (t < decelStartT) {
+            const fadeOutProgress = t / decelStartT;
+            bgPhoto.style.opacity = String(Math.max(0, 1 - fadeOutProgress));
+          } else {
+            if (!newPhotoSwapped) {
+              newPhotoSwapped = true;
+              renderBackgroundMemory(orbMemories[targetIndex]);
+            }
+            const decelProgress = (t - decelStartT) / (1 - decelStartT);
+            const smoothFadeIn = decelProgress * decelProgress * (3 - 2 * decelProgress);
+            bgPhoto.style.opacity = String(smoothFadeIn);
+          }
+        } else {
+          if (t >= decelStartT) {
+            const decelProgress = (t - decelStartT) / (1 - decelStartT);
+            const smoothFadeIn = decelProgress * decelProgress * (3 - 2 * decelProgress);
+            bgPhoto.style.opacity = String(smoothFadeIn);
+          }
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(stepAnimation);
+        } else {
+          orbRotation = targetAngle;
+          rotor.style.transform = `rotate(${orbRotation}deg)`;
+          bgPhoto.style.opacity = '1';
+          pointer.classList.remove('tick');
+
+          isOrbSpinning = false;
+          gemText.innerHTML = 'Крутить<br>шар';
+          section.classList.add('photo-revealed');
+        }
+      }
+
+      requestAnimationFrame(stepAnimation);
+    }
+
+    // Инициализация первого круга при загрузке
+    refillOrbPool();
+
+    /* ============================================================
+       7. КАПСУЛА ВРЕМЕНИ (ОБРАТНЫЙ ОТСЧЁТ)
+       ============================================================ */
+    const nextAnniversary = new Date('2027-06-16T00:00:00');
+    function updateCapsule() {
+      const now = new Date();
+      const diff = nextAnniversary - now;
+      if (diff <= 0) {
+        document.getElementById('capsule-timer').style.display = 'none';
+        document.getElementById('capsule-lock').textContent = '🔓';
+        document.getElementById('capsule-unlocked-msg').style.display = 'block';
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cap-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cap-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cap-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cap-secs').textContent = String(s).padStart(2, '0');
+    }
+    updateCapsule();
+    setInterval(updateCapsule, 1000);
+
+    /* ============================================================
+       8. ОТКРЫТИЕ ЗАПЕЧАТАННОГО ПИСЬМА
+       ============================================================ */
+    function openLetter() {
+      document.getElementById('envelope-closed').style.display = 'none';
+      document.getElementById('opened-letter').style.display = 'block';
+    }
+
+    /* ============================================================
+       9. УВЕДОМЛЕНИЯ И КОПИРОВАНИЕ ССЫЛКИ
+       ============================================================ */
+    function showToast(text) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function copyPageLink() {
+      const dummy = document.createElement('input');
+      document.body.appendChild(dummy);
+      dummy.value = window.location.href;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+      showToast('🔗 Ссылка скопирована в буфер обмена');
+    }
+  </script>
+</body>
+</html>
+
+
