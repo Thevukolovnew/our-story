@@ -1202,7 +1202,7 @@
   <script>
   (function() {
     const CORRECT_PIN = '14078';
-    const API_KEY = 'WcvA';
+    const API_KEY = 'WcvAlZhI4zmbzOoz';
 
     const gate = document.getElementById('pin-gate');
     const input = document.getElementById('pin-input');
@@ -1225,24 +1225,14 @@
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          title: 'Вход на сайт Наша история',
+          title: '❤️ Вход на сайт «Наша история»',
           body: {
             'Статус': 'Пароль 14078 введён верно',
             'Время': new Date().toLocaleString('ru-RU'),
             'Устройство': navigator.userAgent
           }
         })
-      })
-      .then(function(res) {
-        if (!res.ok && typeof showToast === 'function') {
-          showToast('Ошибка FormToMail: код ' + res.status);
-        }
-      })
-      .catch(function(err) {
-        if (typeof showToast === 'function') {
-          showToast('Запрос заблокирован браузером/сетью: ' + err.message);
-        }
-      });
+      }).catch(function() {});
     }
 
     function checkPin() {
